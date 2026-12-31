@@ -1877,6 +1877,8 @@ body { background: #f2f5f9; color: var(--text); }
 .subtitle { font-size: 14px; line-height: 1.5; }
 .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .header-cta,.hero-primary { display: inline-flex; align-items: center; justify-content: center; gap: 20px; min-height: 44px; padding: 0 17px; border-radius: 11px; background: #1768c5; color: #fff; font-size: 13px; font-weight: 750; text-decoration: none; box-shadow: 0 7px 17px rgba(23,104,197,.2); transition: transform .18s,background .18s; }
+.loco-pilot-cta { background: #173c5c; box-shadow: 0 7px 17px rgba(15,40,65,.16); }
+.loco-pilot-cta:hover { background: #102941; }
 .header-cta:hover,.hero-primary:hover { background: #1057a8; transform: translateY(-1px); }
 .icon-btn { box-shadow: none; }
 .hero { min-height: 296px; padding: 34px clamp(22px,3.4vw,48px); border-radius: 24px; margin-bottom: 22px; background: linear-gradient(112deg,#102941 0%,#173c5c 53%,#1d5670 100%); box-shadow: 0 20px 48px rgba(15,40,65,.17); }
@@ -2047,6 +2049,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
     .topbar h1 { font-size:27px; }
     .subtitle { max-width:520px; font-size:13px; }
     .header-cta { display:none; }
+    .header-cta.loco-pilot-cta { display:inline-flex; gap:8px; min-height:38px; padding:0 10px; font-size:11px; }
     .hero { min-height:390px; padding:27px 22px; align-items:flex-start; }
     .hero-copy { max-width:100%; }
     .hero h2 { font-size:32px; }
@@ -2089,4 +2092,69 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 @media (prefers-reduced-motion: reduce) {
     *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
-
+/* Passenger dashboard */
+:root {
+    --teal: #08766e;
+    --navy: #101e30;
+}
+body { background: #f5f6f3; }
+.sidebar, .arrival-board { background: var(--navy); }
+.logo-mark, .primary-btn { background: var(--teal); }
+.nav-item.active, .nav-item:hover { background: #164b50; }
+.nav-icon { color: #9bd4cd; }
+.main { padding-top: 28px; }
+.control-grid { align-items: start; gap: 18px; }
+.journey-column, .controls-card, .map-card, .forecast-card { min-width: 0; }
+.journey-column { display: grid; gap: 16px; }
+.controls-card, .map-card, .forecast-card, .metric-card {
+    background: #fff;
+    border-color: #dce5e4;
+    box-shadow: 0 3px 12px #101e3008;
+}
+.journey-column .metrics {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 140px),1fr));
+    margin: 0;
+}
+.metric-card small { display: block; }
+.live-box strong { white-space: normal; overflow-wrap: anywhere; }
+.live-box, .journey-date-field, .route-mini { background: #f3f7f6; border-color: #dce5e4; }
+.station-arrival { margin-top: 18px; padding-top: 16px; border-top: 1px solid #dce5e4; }
+.station-arrival h4 { margin: 0 0 5px; color: #162c40; font-size: 17px; }
+.station-arrival p { margin: 0 0 8px; font-size: 12px; color: #526a80; }
+.station-arrival select { width: 100%; }
+.arrival-board {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    color: #f3f8fa;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.arrival-label { display: block; font-size: 13px; font-weight: 650; }
+.arrival-primary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 5px 0 7px; }
+.arrival-time { font-size: clamp(24px, 2.5vw, 38px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.arrival-delay { border-radius: 6px; padding: 3px 7px; background: #cef0e7; color: #13423d; font-weight: 700; }
+.arrival-delay.is-late { background: #ffce71; color: #4f3000; }
+#stationArrival small, .station-report { display: block; margin-top: 4px; color: #d3e2e9; font-size: 12px; }
+#stationArrival small:empty, .station-report:empty { display: none; }
+.station-report { padding-top: 8px; margin-top: 10px; border-top: 1px solid #435565; }
+.station-report.stale { color: #ffce71; font-weight: 700; }
+.station-departed { background: #ffdada; color: #9e2018; border-radius: 6px; padding: 4px 8px; }
+.map-panel { margin: 0 0 14px; padding: 0; border: 0; background: transparent; }
+.train-map { height: clamp(310px, 34vw, 440px); }
+.map-card .route-line { min-height: 112px; background: #f4f8f7; border-radius: 10px; }
+.route-stop.current span { color: var(--teal); }
+.route-stop.current .stop-dot, .train-map-icon, .map-legend .legend-train,
+.map-legend .legend-route, .map-legend .legend-current { background: var(--teal); }
+.forecast-card .table-wrap th { background: #eaf0ee; }
+.forecast-card .selected-station td { background: #e1f2ed; }
+.supporting-details .side-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
+@media (max-width: 760px) {
+    html { scroll-padding-top: 70px; }
+    .sidebar { height: auto; }
+    .topbar { gap: 12px; }
+    .topbar-actions .loco-pilot-cta { display: none; }
+    .train-map { height: 280px; }
+    .journey-column .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .supporting-details .side-column { grid-template-columns: 1fr; }
+}

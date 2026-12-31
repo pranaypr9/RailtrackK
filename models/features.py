@@ -1,0 +1,17 @@
+FEATURE_COLS = [
+    "dist_remaining_km_norm",
+    "cum_distance_km_norm",
+    "avg_hist_delay_min_norm",
+    "delay_so_far_min_norm",
+    "hour_sin",
+    "hour_cos",
+    "day_sin",
+    "day_cos",
+    "weather_clear",
+    "weather_rain",
+    "weather_fog",
+    "weather_storm",
+    "congestion_low",
+    "congestion_medium",
+    "congestion_high",
+]

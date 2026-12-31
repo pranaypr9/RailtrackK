@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RailTrack — Loco Pilot</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root{--nav:#10283f;--nav2:#1d405d;--blue:#1769cc;--bg:#f2f6fb;--card:#fff;--ink:#17314b;--muted:#71869b;--line:#e1eaf3;--green:#12a879;--amber:#d98a16;--red:#c84250;--shadow:0 12px 34px rgba(24,57,86,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}.app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}
+    .sidebar{background:var(--nav);color:#eaf4ff;min-height:100vh;padding:24px 16px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;margin:2px 8px 28px}.brandmark{width:38px;height:38px;border-radius:12px;background:#176dcc;display:grid;place-items:center;font-size:22px;font-weight:800}.brandname{font-weight:800;font-size:16px}.brandtag{font-size:9px;color:#9eb8d0;letter-spacing:.16em;margin-top:3px}.sys{border:1px solid #27465f;background:#17334b;padding:13px;border-radius:14px;margin-bottom:22px;font-size:12px}.sys .green{color:#4ee0b1}.sys small{display:block;color:#8ca8c0;margin:5px 0 0 14px}.navlabel{font-size:9px;letter-spacing:.18em;color:#7897b2;margin:12px 10px}.nav a{display:flex;align-items:center;gap:12px;color:#b9cde0;text-decoration:none;padding:13px 12px;border-radius:10px;font-size:13px;margin:3px 0}.nav a:hover,.nav a.active{background:var(--nav2);color:#fff}.nav .ico{width:18px;text-align:center;color:#78b8fa;font-size:15px}.sidebarfoot{margin-top:auto;border-top:1px solid #244158;padding:18px 8px 0;color:#8ca8c0;font-size:10px;line-height:1.8}.sidebarfoot b{color:#4ee0b1}
+    main{min-width:0;padding:28px 34px 42px}.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}.crumb{font-size:10px;color:#3979b8;letter-spacing:.16em;font-weight:800;text-transform:uppercase;margin-bottom:8px}.title{font-size:clamp(25px,3vw,35px);letter-spacing:-.035em;margin:0}.subtitle{color:var(--muted);font-size:14px;margin-top:8px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:750;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 8px 18px #1769cc25}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.light{background:#fff;color:#2a557d;border:1px solid var(--line);box-shadow:none}
+    .hero{border-radius:20px;background:linear-gradient(110deg,#112f4d,#1e5b7b);color:white;padding:20px 24px;margin-bottom:16px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow)}.hero .eyebrow{color:#a4ead4;font-size:10px;font-weight:800;letter-spacing:.16em}.hero h2{font-size:22px;margin:7px 0}.hero p{margin:0;color:#d2e1ed;font-size:12px;line-height:1.55;max-width:760px}.mode{white-space:nowrap;background:#ffffff1b;border:1px solid #ffffff35;border-radius:999px;padding:8px 11px;font-size:10px;font-weight:800;letter-spacing:.08em}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}.stat{padding:14px}.statlabel{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:800}.statvalue{font-size:21px;font-weight:800;margin:7px 0 4px;overflow-wrap:anywhere}.statdesc{font-size:11px;color:var(--muted);line-height:1.4}.content{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);gap:16px;align-items:start}.panel{padding:17px;margin-bottom:14px}.panelhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px}.panel h3{font-size:15px;margin:0}.muted{font-size:11px;color:var(--muted);line-height:1.55}.mapwrap{height:400px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e8f0f7}#map{height:100%;width:100%}.mapnote,.fresh,.footnote{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
+    .formrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0}.picker{position:relative;min-width:0}.results{position:absolute;z-index:1100;top:calc(100% + 5px);left:0;right:0;max-height:250px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #17314b20}.results.hidden{display:none}.option{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.option:hover,.option:focus{background:#eef6ff;outline:0}.option strong{font-size:12px;white-space:nowrap}.option span{font-size:11px;color:var(--muted)}.empty{padding:11px 12px;color:var(--muted);font-size:11px}
+    label{font-size:10px;font-weight:750;color:#55718b;display:block;margin:10px 0 5px}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dce7f1;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trainlist{display:grid;gap:8px;max-height:390px;overflow:auto}.trainrow{border:1px solid var(--line);border-radius:11px;padding:11px;display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;align-items:start}.trainrow .dot{width:9px;height:9px;border-radius:50%;margin-top:4px}.trainrow b{font-size:11px}.trainrow small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.45}.gap{font-weight:800;font-size:12px;white-space:nowrap}.own{background:#eef6ff;border-color:#d1e4fa}.route-list{display:grid;gap:0;max-height:370px;overflow:auto}.route-stop{display:grid;grid-template-columns:60px 1fr auto;gap:9px;align-items:center;padding:9px 5px;border-bottom:1px solid var(--line);font-size:11px}.route-stop:last-child{border-bottom:0}.route-stop .seq{color:var(--muted);font-variant-numeric:tabular-nums}.route-stop strong{font-size:11px}.route-stop small{display:block;color:var(--muted);margin-top:3px}.tag{border-radius:99px;background:#edf4fa;padding:4px 7px;font-size:9px;color:#52708b}
+    .alertbox{padding:11px 12px;border:1px solid #f1d8a6;background:#fff9eb;color:#805b18;border-radius:10px;font-size:11px;line-height:1.5}.alertbox.info{border-color:#d6e5f4;background:#f4f9fe;color:#365875}.history-list{display:grid;gap:7px;max-height:230px;overflow:auto}.history-item{padding:9px;border:1px solid var(--line);border-radius:9px;font-size:10px;line-height:1.45}.history-item strong{display:block;font-size:11px}.warning{padding:11px 12px;border:1px solid #f1d8a6;background:#fff9eb;color:#805b18;border-radius:10px;font-size:10px;line-height:1.5}.error{white-space:pre-wrap;color:var(--red);font-size:11px;margin-top:8px}.footnote{margin-top:4px}.hidden{display:none!important}
+    @media(max-width:1050px){.app{grid-template-columns:205px minmax(0,1fr)}main{padding:22px 18px}.content{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{min-height:auto;padding:12px}.brand{margin-bottom:10px}.sys,.navlabel,.sidebarfoot{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav a{white-space:nowrap;padding:9px}.nav .ico{display:none}main{padding:17px 12px}.hero{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mapwrap{height:330px}.panel{padding:13px}.controls,.filters{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">↗</div><div><div class="brandname">RailTrack</div><div class="brandtag">ETA INTELLIGENCE</div></div></div>
+    <div class="sys"><span class="green">● System live</span><small id="sideStatus">Connecting to API…</small></div>
+    <div class="navlabel">WORKSPACE</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/"><span class="ico">⌂</span>Home / ETA dashboard</a>
+      <a href="/#live-status"><span class="ico">◎</span>Live train status</a>
+      <a href="/#find-trains"><span class="ico">⌕</span>Find trains</a>
+      <a href="/#route-stations"><span class="ico">↗</span>Route & stations</a>
+      <a href="/#eta-prediction"><span class="ico">◷</span>ETA prediction</a>
+      <a href="/loco-pilot.html" class="active" aria-current="page"><span class="ico">🚆</span>Loco Pilot</a>
+      <a href="/#about"><span class="ico">?</span>About & help</a>
+    </nav>
+    <div class="sidebarfoot">API STATUS<br><b id="apiStatus">● CHECKING</b><br>Provider reports may be delayed</div>
+  </aside>
+  <main>
+    <div class="topline">
+      <div><div class="crumb">RAILTRACK · LOCO PILOT</div><h1 class="title">Live traffic awareness.</h1><div class="subtitle">Provider-reported train status, route context, and station traffic.</div></div>
+      <div class="actions"><button class="btn" id="refreshBtn" disabled>Refresh live data ↻</button><button class="btn light" id="fitBtn">Fit map</button></div>
+    </div>
+    <section class="hero"><div><div class="eyebrow">LIVE PROVIDER REPORTS</div><h2>One view for your selected train.</h2><p>Search the train catalogue, review reported nearby traffic and station-board data, and inspect its available route. Data may be stale or unavailable; route position does not identify a physical track.</p></div><span class="mode" id="modeBadge">AWAITING TRAIN</span></section>
+    <section class="panel">
+      <div class="panelhead"><div><h3>Train selection</h3><div class="muted">Search any train available in the catalogue.</div></div></div>
+      <label for="trainNumber">TRAIN NAME OR NUMBER</label>
+      <div class="formrow"><div class="picker"><input id="trainNumber" type="search" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="trainResults" aria-expanded="false" placeholder="e.g. train number or name"><div class="results hidden" id="trainResults" role="listbox" aria-label="Matching trains"></div></div><button class="btn" id="loadBtn" disabled>Load live status</button></div>
+      <label for="journeyDate">JOURNEY START DATE</label>
+      <input id="journeyDate" type="date" aria-describedby="journeyDateHelp" required>
+      <div class="muted" id="journeyDateHelp">Use the date the train left its origin station. If it left yesterday and you board today, choose yesterday.</div>
+      <div class="muted" id="selectionHelp" role="status"></div>
+    </section>
+    <div class="stats">
+      <div class="stat"><div class="statlabel">Selected train</div><div class="statvalue" id="ownNumber">—</div><div class="statdesc" id="ownName">Choose a train from the catalogue</div><div class="statdesc" id="ownReport"></div></div>
+      <div class="stat"><div class="statlabel">Ahead estimate</div><div class="statvalue" id="aheadCount">—</div><div class="statdesc" id="aheadSummary">No train selected</div></div>
+      <div class="stat"><div class="statlabel">Behind estimate</div><div class="statvalue" id="behindCount">—</div><div class="statdesc" id="behindSummary">No train selected</div></div>
+      <div class="stat"><div class="statlabel">Station board</div><div class="statvalue" id="stationCount">—</div><div class="statdesc" id="stationSummary">No station selected</div></div>
+    </div>
+    <div class="content">
+      <section>
+        <section class="panel">
+          <div class="panelhead"><div><h3>Reported train map</h3><div class="muted">Map path uses provider route geometry when available; it is not track geometry.</div></div><span class="tag" id="mapStatus">WAITING</span></div>
+          <div class="mapwrap"><div id="map"></div></div>
+          <div class="mapnote">Blue = selected train · Green = ahead estimate · Amber = behind estimate. Dashed connectors are visual guides only.</div>
+          <div class="fresh" id="freshness">Select a train to load live data.</div><div class="error" id="error" role="alert"></div>
+        </section>
+        <section class="panel">
+          <div class="panelhead"><div><h3>Nearby live reports</h3><div class="muted">Candidates are found from the selected train’s reported station board.</div></div></div>
+          <div class="filters">
+            <div><label for="nearbyFilter">POSITION</label><select id="nearbyFilter"><option value="all">Ahead and behind</option><option value="ahead">Ahead estimate</option><option value="behind">Behind estimate</option></select></div>
+            <div><label for="statusFilter">REPORTED STATUS</label><select id="statusFilter"><option value="all">Any status</option><option value="moving">Reported moving</option><option value="standing">Reported standing</option><option value="unknown">Unknown</option></select></div>
+            <div><label for="maxGap">MAX ESTIMATED ROUTE GAP (KM)</label><input id="maxGap" type="number" min="0" step="1" placeholder="No limit"></div>
+          </div>
+          <div class="trainlist" id="trainList"><div class="muted">Choose a train to request live reports.</div></div>
+        </section>
+      </section>
+      <aside>
+        <section class="panel">
+          <div class="panelhead"><div><h3>Route & stations</h3><div class="muted" id="routeStatus">Select a train to load its available route.</div></div></div>
+          <label for="stationSelect">STATION TRAFFIC BOARD</label><div class="formrow"><select id="stationSelect" disabled><option value="">Select a route station</option></select><button class="btn light" id="stationLoadBtn" disabled>Load board</button></div>
+          <div class="muted" id="stationBoardStatus">Board includes provider-reported trains, not physical-track occupancy.</div>
+          <div class="trainlist" id="stationBoardList"><div class="muted">Choose a train to load its route and station board.</div></div>
+          <div class="route-list" id="routeList"></div>
+        </section>
+        <section class="panel">
+          <div class="panelhead"><div><h3>Refresh & notices</h3><div class="muted">Automatic polling is off by default.</div></div></div>
+          <div class="controls">
+            <div><label for="refreshInterval">AUTO-REFRESH</label><select id="refreshInterval"><option value="0">Off</option><option value="60">Every 60 seconds</option><option value="120">Every 2 minutes</option><option value="300">Every 5 minutes</option></select></div>
+            <div><label for="alertThreshold">NOTICE WHEN AHEAD ESTIMATE IS WITHIN</label><select id="alertThreshold"><option value="0">Off</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option></select></div>
+          </div>
+          <div class="alertbox info" id="noticeBox" style="margin-top:10px">Informational route-progress notices are not safety alerts.</div>
+          <div class="muted" id="refreshStatus" style="margin-top:8px">Automatic refresh is off.</div>
+        </section>
+        <section class="panel">
+          <div class="panelhead"><div><h3>Recent position history</h3><div class="muted">Snapshots saved in this browser only.</div></div><button class="btn light" id="clearHistoryBtn">Clear</button></div>
+          <div class="history-list" id="historyList"><div class="muted">History appears after a successful live refresh.</div></div>
+        </section>
+        <div class="warning"><b>Important:</b> Provider data can be delayed, incomplete, or unavailable. Route progress is an estimate, and the source does not verify physical track identity. Do not use this dashboard for driving, signalling, track occupancy, or collision-avoidance decisions.</div>
+      </aside>
+    </div>
+    <div class="footnote">Live data requires the configured RailRadar service. Map tiles require internet. Automatic refresh makes repeated provider requests; use it only when appropriate.</div>
+  </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/dashboard/config.js"></script>
+<script>
+const API=(window.RAILCONNECT_API_URL||window.location.origin).replace(/\/$/);
+const HISTORY_KEY="railtrack.locoPilot.history.v1";
+const $=id=>document.getElementById(id);
+let map=null,markers=[],lines=[],selectedTrain=null,searchTimer=null,searchController=null,refreshTimer=null,liveData=null,routeStops=[],liveRequest=false;
+
+function initMap(){
+  if(!window.L){$("mapStatus").textContent="MAP LIBRARY UNAVAILABLE";$("error").textContent="Map library could not load. Check your internet connection.";return}
+  map=L.map("map").setView([22.5,79],5);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+}
+function clearLayers(){if(!map)return;markers.forEach(m=>map.removeLayer(m));lines.forEach(l=>map.removeLayer(l));markers=[];lines=[]}
+function validPoint(t){return t&&Number.isFinite(Number(t.latitude))&&Number.isFinite(Number(t.longitude))&&Math.abs(Number(t.latitude))<=90&&Math.abs(Number(t.longitude))<=180}
+function markerIcon(color){return L.divIcon({className:"",html:`<div style="width:18px;height:18px;border:3px solid white;border-radius:50%;background:${color};box-shadow:0 1px 7px #20364a88"></div>`,iconSize:[18,18],iconAnchor:[9,9]})}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+function popup(t,role,gap){return `<b>${escapeHtml(t.train_name||"Train "+(t.train_number||"—"))}</b><br>Train: ${escapeHtml(t.train_number||"—")}<br>Role: ${escapeHtml(role)}<br>Station: ${escapeHtml(t.station||"Not reported")}<br>Status: ${escapeHtml(t.movement_status||t.status||"Unknown")}<br>Speed: ${t.speed_kmh==null?"Not reported":escapeHtml(t.speed_kmh+" km/h")}${gap==null?"":`<br>Estimated route gap: ${escapeHtml(gap)} km`}<br>Updated: ${escapeHtml(t.last_updated_at||"Unknown")}<br><small>Provider-reported location; track identity is unverified.</small>`}
+function addTrain(t,role,color,gap){if(!map||!validPoint(t))return null;const point=[Number(t.latitude),Number(t.longitude)];const marker=L.marker(point,{icon:markerIcon(color)}).addTo(map).bindPopup(popup(t,role,gap));markers.push(marker);return point}
+function km(value){const number=Number(value);return Number.isFinite(number)?number.toFixed(1):"—"}
+function textCell(text,tag="span"){const node=document.createElement(tag);node.textContent=text;return node}
+function reportAge(timestamp){
+  const age=timestamp?Date.now()-new Date(timestamp).getTime():NaN;
+  if(!Number.isFinite(age)||age<0)return "time unavailable";
+  const minutes=Math.floor(age/60000);
+  return (minutes?minutes+" min ago":"less than a minute ago")+(age>300000?" (stale)":"");
+}
+function renderOwnReportAge(){
+  const own=liveData?.own_train;
+  $("ownReport").textContent=own?"Last train report: "+reportAge(own.last_updated_at):"";
+}
+function createTrainRow(train,role,color,gap){
+  const row=document.createElement("div");row.className="trainrow";
+  const dot=document.createElement("span");dot.className="dot";dot.style.background=color;
+  const info=document.createElement("div");const title=textCell(`${role}: ${train.train_name||"Train "+(train.train_number||"—")}`,"b");const details=document.createElement("small");
+  const status=train.movement_status||train.status||"Status unknown";
+  const coordinate=validPoint(train)?`${Number(train.latitude).toFixed(5)}, ${Number(train.longitude).toFixed(5)}`:"Coordinates not reported";
+  details.textContent=`Train ${train.train_number||"—"}${train.journey_date?` · Run started ${train.journey_date}`:""} · ${train.station||"Station not reported"} · ${status} · ${train.speed_kmh==null?"Speed not reported":train.speed_kmh+" km/h"} · ${coordinate} | Last train report: ${reportAge(train.last_updated_at)}`;
+  info.append(title,details);const distance=textCell(gap==null?"—":`${km(gap)} km`,"span");distance.className="gap";row.append(dot,info,distance);return row;
+}
+function closeTrainResults(){$("trainResults").classList.add("hidden");$("trainNumber").setAttribute("aria-expanded","false")}
+function resetJourneyView(message){
+  liveData=null;routeStops=[];clearLayers();renderOwnReportAge();
+  $("aheadCount").textContent="—";$("behindCount").textContent="—";$("stationCount").textContent="—";
+  $("aheadSummary").textContent=message;$("behindSummary").textContent=message;$("stationSummary").textContent="No station selected";
+  $("trainList").replaceChildren(textCell(message,"div"));$("stationBoardList").replaceChildren(textCell(message,"div"));
+  $("routeList").replaceChildren();$("routeStatus").textContent="Route has not been loaded.";
+  $("stationSelect").innerHTML='<option value="">Select a route station</option>';$("stationSelect").disabled=true;$("stationLoadBtn").disabled=true;
+  $("stationBoardStatus").textContent="Station board has not been loaded for this run.";
+  updateNotice();
+}
+function showTrainResults(trains){
+  const results=$("trainResults");results.replaceChildren();
+  if(!trains.length){const empty=textCell("No matching trains found.","div");empty.className="empty";results.appendChild(empty)}
+  trains.forEach(train=>{
+    const option=document.createElement("button");option.type="button";option.className="option";option.setAttribute("role","option");
+    option.append(textCell(train.train_number,"strong"),textCell(train.train_name||"Train name unavailable"));
+    option.addEventListener("click",()=>{selectTrain(train);$("journeyDate").focus()});results.appendChild(option);
+  });
+  results.classList.remove("hidden");$("trainNumber").setAttribute("aria-expanded","true");
+}
+function runDate(){return $("journeyDate").value}
+function dateQuery(){return runDate()?`?date=${encodeURIComponent(runDate())}`:""}
+function selectTrain(train){
+  selectedTrain=train;$("trainNumber").value=train.train_number;$("selectionHelp").textContent=`Selected ${train.train_name||"train"} (${train.train_number}). Choose its origin departure date, then load.`;$("loadBtn").disabled=!runDate();$("refreshBtn").disabled=!runDate();closeTrainResults();
+  $("ownNumber").textContent=train.train_number;$("ownName").textContent=train.train_name||"Train";resetJourneyView("Load live status for this train and journey date.");$("freshness").textContent="Live data has not been loaded for this run.";$("modeBadge").textContent="TRAIN SELECTED";renderHistory();updateRefreshTimer();
+}
+async function searchTrains(query){
+  if(searchController)searchController.abort();searchController=new AbortController();const controller=searchController;$("selectionHelp").textContent="Searching train catalogue…";
+  try{const response=await fetch(`${API}/trains/catalogue?search=${encodeURIComponent(query)}&limit=20`,{cache:"no-store",signal:controller.signal});if(!response.ok)throw Error(`Catalogue request failed (${response.status})`);const trains=await response.json();if(!Array.isArray(trains))throw Error("Unexpected train catalogue response");if(controller===searchController){showTrainResults(trains);$("selectionHelp").textContent=`${trains.length} matching train${trains.length===1?"":"s"} — select one.`}}
+  catch(error){if(error.name!=="AbortError"&&controller===searchController){$("selectionHelp").textContent=`Unable to search the train catalogue: ${error.message}`;closeTrainResults()}}
+}
+function onTrainSearch(){
+  const query=$("trainNumber").value.trim();selectedTrain=null;$("loadBtn").disabled=true;$("refreshBtn").disabled=true;$("selectionHelp").textContent="Enter at least 2 characters and select a train.";
+  closeTrainResults();if(searchController)searchController.abort();clearTimeout(searchTimer);if(query.length<2)return;searchTimer=setTimeout(()=>searchTrains(query),250);
+}
+function renderNearby(){
+  const list=$("trainList");list.replaceChildren();if(!liveData){list.appendChild(textCell("Load live status to find reported nearby trains.","div"));return}
+  const ahead=liveData.ahead||[],behind=liveData.behind||[],choice=$("nearbyFilter").value,limit=Number($("maxGap").value);
+  const statusChoice=$("statusFilter").value;
+  const trains=[...(choice==="behind"?[]:ahead.map(train=>({...train,_role:"Ahead estimate",_color:"#12a879"}))),...(choice==="ahead"?[]:behind.map(train=>({...train,_role:"Behind estimate",_color:"#d98a16"})))]
+    .filter(train=>!Number.isFinite(limit)||limit<=0||Number(train.gap_km_estimate)<=limit)
+    .filter(train=>{const status=String(train.movement_status||train.status||"").toLowerCase();if(statusChoice==="moving")return /moving|running|departed|enroute|en_route/.test(status);if(statusChoice==="standing")return /standing|halt|stopped|stationary/.test(status);if(statusChoice==="unknown")return !status||status==="unknown";return true})
+    .sort((a,b)=>Number(a.gap_km_estimate)-Number(b.gap_km_estimate));
+  if(!trains.length){list.appendChild(textCell("No reported trains match these filters.","div"));return}
+  trains.forEach(train=>list.appendChild(createTrainRow(train,train._role,train._color,train.gap_km_estimate)));
+}
+function routeValue(stop,...keys){for(const key of keys){if(stop&&stop[key]!=null&&stop[key]!=="")return stop[key]}return null}
+function renderRoute(stops){
+  const list=$("routeList");list.replaceChildren();const select=$("stationSelect");select.innerHTML='<option value="">Select a route station</option>';
+  if(!Array.isArray(stops)||!stops.length){$("routeStatus").textContent="No route is currently available for this train.";select.disabled=true;$("stationLoadBtn").disabled=true;list.appendChild(textCell("Route data unavailable.","div"));return}
+  routeStops=stops;const choices=[];
+  stops.forEach((stop,index)=>{
+    const code=routeValue(stop,"station_code","stationCode","code");const name=routeValue(stop,"station_name","stationName","name")||code||`Stop ${index+1}`;
+    const sequence=routeValue(stop,"seq","sequence")??index;const distance=routeValue(stop,"cum_distance_km","distanceFromOriginKm","distance");
+    const row=document.createElement("div");row.className="route-stop";const seq=textCell(String(sequence+((typeof sequence==="number")?1:0)),"span");seq.className="seq";
+    const desc=document.createElement("div");desc.appendChild(textCell(String(name),"strong"));const codeNode=textCell(code?String(code):"Station code unavailable","small");desc.appendChild(codeNode);
+    const tag=textCell(distance==null?"Distance unavailable":`${km(distance)} km`,"span");tag.className="tag";row.append(seq,desc,tag);list.appendChild(row);
+    if(code&& !choices.some(item=>item.code===String(code).toUpperCase()))choices.push({code:String(code).toUpperCase(),name:String(name)});
+  });
+  choices.forEach(item=>{const option=document.createElement("option");option.value=item.code;option.textContent=`${item.name} (${item.code})`;select.appendChild(option)});
+  select.disabled=!choices.length;$("stationLoadBtn").disabled=true;$("routeStatus").textContent=`${stops.length} route entries available. Route lists/distances do not identify physical tracks.`;
+}
+function renderStationBoard(board,code){
+  const list=$("stationBoardList");list.replaceChildren();const trains=Array.isArray(board)?board:[];
+  $("stationCount").textContent=String(trains.length);$("stationSummary").textContent=`Provider board · ${code}`;
+  if(!trains.length){list.appendChild(textCell("No train entries were returned for this station.","div"));return}
+  trains.forEach(train=>{
+    const row=document.createElement("div");row.className="trainrow";const dot=document.createElement("span");dot.className="dot";dot.style.background="#71869b";
+    const info=document.createElement("div");info.appendChild(textCell(`${train.train_name||"Train"} · ${train.train_number||"—"}`,"b"));
+    const details=document.createElement("small");details.textContent=[train.journey_date?`Run started ${train.journey_date}`:null,train.status||"Status not reported",train.station||code,train.delay_minutes!=null?`Delay ${train.delay_minutes} min`:null,train.last_updated_at?`Updated ${train.last_updated_at}`:null].filter(Boolean).join(" · ");info.appendChild(details);
+    row.append(dot,info);list.appendChild(row);
+  });
+}
+async function loadStationBoard(){
+  const code=$("stationSelect").value;if(!code)return;$("stationLoadBtn").disabled=true;$("stationBoardStatus").textContent=`Loading provider board for ${code}…`;
+  try{const response=await fetch(`${API}/loco-pilot/stations/${encodeURIComponent(code)}?hours=4`,{cache:"no-store"});const data=await response.json();if(!response.ok)throw Error(data.detail||`Station-board request failed (${response.status})`);renderStationBoard(data.trains,code);$("stationBoardStatus").textContent=`${data.train_count} provider-reported trains · updated ${data.as_of||"time unavailable"}. Physical track is not identified.`}
+  catch(error){$("stationBoardList").replaceChildren(textCell(`Could not load station board: ${error.message}`,"div"));$("stationBoardStatus").textContent="Station-board request failed."}
+  finally{$("stationLoadBtn").disabled=$("stationSelect").disabled||!$("stationSelect").value}
+}
+function readHistory(){
+  try{const value=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(value)?value:[]}
+  catch(error){$("error").textContent=`Could not read browser history: ${error.message}`;return []}
+}
+function saveSnapshot(own,ahead,behind){
+  const history=readHistory();history.unshift({train_number:own.train_number,train_name:own.train_name,journey_date:own.journey_date||null,recorded_at:new Date().toISOString(),station:own.station||null,latitude:own.latitude??null,longitude:own.longitude??null,ahead_count:ahead.length,behind_count:behind.length});
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,100)))}
+  catch(error){$("error").textContent=`Could not save browser history: ${error.message}`}
+  renderHistory();
+}
+function renderHistory(){
+  const list=$("historyList");list.replaceChildren();const history=readHistory().filter(item=>(!selectedTrain||String(item.train_number)===String(selectedTrain.train_number))&&(!item.journey_date||item.journey_date===runDate())).slice(0,20);
+  if(!history.length){list.appendChild(textCell("History appears after a successful live refresh.","div"));return}
+  history.forEach(item=>{const entry=document.createElement("div");entry.className="history-item";const title=textCell(`${item.train_number} · ${item.train_name||"Train"}`,"strong");const detail=textCell(`${item.journey_date?`Run started ${item.journey_date} · `:"Run date unknown · "}${new Date(item.recorded_at).toLocaleString()} · ${item.station||"Station not reported"} · ${item.ahead_count} ahead / ${item.behind_count} behind`);entry.append(title,detail);list.appendChild(entry)});
+}
+function updateNotice(){
+  const threshold=Number($("alertThreshold").value),box=$("noticeBox");
+  if(!threshold||!liveData){box.className="alertbox info";box.textContent="Informational route-progress notices are not safety alerts.";return}
+  const close=(liveData.ahead||[]).filter(train=>Number(train.gap_km_estimate)<=threshold);
+  box.className=close.length?"alertbox":"alertbox info";
+  box.textContent=close.length?`Informational only: ${close.length} provider-reported train(s) have an estimated route-progress gap within ${threshold} km (${close.map(train=>train.train_number).join(", ")}). Physical track and separation are not verified.`:`No ahead estimate within ${threshold} km in the current provider results. This is not a safety alert.`;
+}
+async function loadLive(){
+  if(!selectedTrain||!runDate()||liveRequest)return;liveRequest=true;const train=selectedTrain,number=train.train_number,serviceDate=runDate();$("journeyDate").disabled=true;$("error").textContent="";$("refreshBtn").disabled=$("loadBtn").disabled=true;$("mapStatus").textContent="LOADING";$("freshness").textContent="Fetching live status, station board, and up to four nearby train reports…";
+  try{
+    const response=await fetch(`${API}/loco-pilot/live/${encodeURIComponent(number)}?date=${encodeURIComponent(serviceDate)}&max_candidates=4`,{cache:"no-store"});const data=await response.json();if(selectedTrain!==train||runDate()!==serviceDate)return;if(!response.ok)throw Error(data.detail||`Live request failed (${response.status})`);
+    const own=data.own_train||{},ahead=Array.isArray(data.ahead)?data.ahead:[],behind=Array.isArray(data.behind)?data.behind:[];
+    liveData={...data,ahead,behind};renderOwnReportAge();$("modeBadge").textContent=data.mode||"LIVE PROVIDER DATA";$("ownNumber").textContent=own.train_number||number;$("ownName").textContent=own.train_name||selectedTrain.train_name||"Selected train";
+    $("aheadCount").textContent=String(ahead.length);$("aheadSummary").textContent=ahead.length?ahead.map(train=>`${train.train_number}: ${km(train.gap_km_estimate)} km`).join(" · "):"No ahead candidates returned";
+    $("behindCount").textContent=String(behind.length);$("behindSummary").textContent=behind.length?behind.map(train=>`${train.train_number}: ${km(train.gap_km_estimate)} km`).join(" · "):"No behind candidates returned";
+    clearLayers();const points=[];const ownPoint=addTrain(own,"Selected train","#1769cc",null);if(ownPoint)points.push(ownPoint);
+    if(map&&Array.isArray(data.route_geometry)&&data.route_geometry.length>1){const line=data.route_geometry.filter(validPoint).map(point=>[Number(point.latitude),Number(point.longitude)]);if(line.length>1)lines.push(L.polyline(line,{color:"#1769cc",weight:3,opacity:.45,dashArray:"8 7"}).addTo(map))}
+    ahead.forEach(train=>{const point=addTrain(train,"Ahead estimate","#12a879",train.gap_km_estimate);if(point){points.push(point);if(ownPoint&&map)lines.push(L.polyline([ownPoint,point],{color:"#12a879",weight:2,dashArray:"5 7",opacity:.7}).addTo(map))}});
+    behind.forEach(train=>{const point=addTrain(train,"Behind estimate","#d98a16",train.gap_km_estimate);if(point){points.push(point);if(ownPoint&&map)lines.push(L.polyline([ownPoint,point],{color:"#d98a16",weight:2,dashArray:"5 7",opacity:.7}).addTo(map))}});
+    if(map&&points.length)map.fitBounds(L.latLngBounds(points).pad(.2),{maxZoom:12});
+    renderNearby();renderStationBoard(data.station_board_trains,data.station_board_station||own.station_code||"current station");
+    $("stationBoardStatus").textContent=`Current-station board · ${data.station_board_station||own.station_code||"station unavailable"} · ${data.station_board_trains?.length??0} provider-reported trains.`;
+    $("freshness").textContent=`Journey started: ${serviceDate} · Response time: ${data.as_of||"not provided"} · Candidate trains checked: ${data.candidates_checked??"—"} · Track verified: No`;
+    $("mapStatus").textContent=points.length?"POSITIONS PLOTTED":"NO COORDINATES";$("sideStatus").textContent="Provider API connected";$("apiStatus").textContent="● ONLINE";
+    $("routeStatus").textContent="Route data from selected train live response.";
+    renderRoute(data.route_stops);
+    updateNotice();saveSnapshot({...own,journey_date:serviceDate},ahead,behind);
+  }catch(error){if(selectedTrain===train){$("error").textContent=`Could not load live traffic: ${error.message}`;$("mapStatus").textContent="REQUEST FAILED";$("sideStatus").textContent="Provider request failed";$("apiStatus").textContent="● ERROR"}}
+  finally{liveRequest=false;$("journeyDate").disabled=false;$("refreshBtn").disabled=!selectedTrain||!runDate();$("loadBtn").disabled=!selectedTrain||!runDate()}
+}
+function updateRefreshTimer(){
+  clearInterval(refreshTimer);refreshTimer=null;const seconds=Number($("refreshInterval").value);
+  if(!seconds||!selectedTrain){$("refreshStatus").textContent=selectedTrain?"Automatic refresh is off.":"Select a train to enable automatic refresh.";return}
+  $("refreshStatus").textContent=`Refresh enabled every ${seconds<60?seconds+" seconds":seconds/60+" minute(s)"}. Provider requests repeat while this page is open.`;
+  refreshTimer=setInterval(()=>{if(selectedTrain&&!document.hidden)loadLive()},seconds*1000);
+}
+$("refreshBtn").addEventListener("click",loadLive);$("loadBtn").addEventListener("click",loadLive);$("trainNumber").addEventListener("input",onTrainSearch);
+$("trainNumber").addEventListener("keydown",event=>{if(["Enter","ArrowDown"].includes(event.key)&&$("trainNumber").getAttribute("aria-expanded")==="true"){const first=$("trainResults").querySelector(".option");if(first){event.preventDefault();event.key==="Enter"?first.click():first.focus()}}if(event.key==="Escape")closeTrainResults()});
+$("trainResults").addEventListener("keydown",event=>{
+  if(!["ArrowDown","ArrowUp","Escape"].includes(event.key))return;
+  const options=[...$("trainResults").querySelectorAll(".option")];
+  const index=options.indexOf(document.activeElement);
+  event.preventDefault();
+  if(event.key==="Escape"||(event.key==="ArrowUp"&&index===0)){
+    if(event.key==="Escape")closeTrainResults();
+    $("trainNumber").focus();
+    return;
+  }
+  options[index+(event.key==="ArrowDown"?1:-1)]?.focus();
+});
+document.addEventListener("click",event=>{if(!event.target.closest(".picker"))closeTrainResults()});
+$("fitBtn").addEventListener("click",()=>{if(map&&markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.2),{maxZoom:12})});
+$("nearbyFilter").addEventListener("change",renderNearby);$("statusFilter").addEventListener("change",renderNearby);$("maxGap").addEventListener("input",renderNearby);$("stationLoadBtn").addEventListener("click",loadStationBoard);$("stationSelect").addEventListener("change",()=>{$("stationLoadBtn").disabled=!$("stationSelect").value});
+$("refreshInterval").addEventListener("change",updateRefreshTimer);$("alertThreshold").addEventListener("change",updateNotice);
+$("journeyDate").value=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata"}).format(new Date());
+$("journeyDate").addEventListener("change",()=>{const hasSelection=Boolean(selectedTrain);$("loadBtn").disabled=!hasSelection||!runDate();$("refreshBtn").disabled=!hasSelection||!runDate();resetJourneyView("Load live status for this journey date.");$("freshness").textContent=`Selected journey start date: ${runDate()||"not set"}.`;renderHistory();updateRefreshTimer();if(hasSelection)loadLive()});
+$("clearHistoryBtn").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);renderHistory();$("error").textContent=""}catch(error){$("error").textContent=`Could not clear browser history: ${error.message}`}});
+initMap();renderHistory();updateRefreshTimer();
+setInterval(()=>{if(liveData){renderOwnReportAge();renderNearby()}},60000);
+</script>
+</body>
+</html>

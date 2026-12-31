@@ -11,12 +11,12 @@ Run:
 
 import os
 import json
+import threading
 from typing import Optional
 from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
-import torch
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 from api.live import get_live_train_status
 from api.weather import get_weather_status
-from models.model import ETALSTM, FEATURE_COLS
+from models.features import FEATURE_COLS
 
 
 # ===============================================================
@@ -195,18 +195,28 @@ with open(
     EVAL_REPORT = json.load(f)
 
 
-model = ETALSTM(
-    n_features=len(FEATURE_COLS)
-)
+_MODEL = None
+_MODEL_LOCK = threading.Lock()
 
-model.load_state_dict(
-    torch.load(
-        os.path.join(MODEL_DIR, "eta_lstm.pt"),
-        map_location="cpu"
-    )
-)
 
-model.eval()
+def _get_model():
+    global _MODEL
+    if _MODEL is None:
+        with _MODEL_LOCK:
+            if _MODEL is None:
+                import torch
+                from models.model import ETALSTM
+
+                model = ETALSTM(n_features=len(FEATURE_COLS))
+                model.load_state_dict(
+                    torch.load(
+                        os.path.join(MODEL_DIR, "eta_lstm.pt"),
+                        map_location="cpu",
+                    )
+                )
+                model.eval()
+                _MODEL = model
+    return _MODEL
 
 
 # ===============================================================
@@ -630,6 +640,9 @@ def run_inference(
     if not feats:
         return []
 
+    import torch
+
+    model = _get_model()
     x = torch.tensor(
         [feats],
         dtype=torch.float32
@@ -796,6 +809,9 @@ def run_universal_inference(
 
         hour += 1
 
+    import torch
+
+    model = _get_model()
     x = torch.tensor(
         [features],
         dtype=torch.float32

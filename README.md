@@ -109,6 +109,43 @@ baseline column stays exactly the same. That contrast *is* the pitch.
 
 API docs (interactive): `http://localhost:8001/docs`
 
+## Loco Pilot live traffic
+
+The dashboard includes a Loco Pilot page at
+`http://localhost:8001/loco-pilot.html`. It plots the selected train's reported
+location and nearby candidates returned by RailRadar. Search the train
+catalogue by name or number to select a train; live status is requested for one
+selected train at a time. The page also provides the train's available route,
+provider-reported station boards, nearby-result filters, optional polling,
+browser-local position snapshots, and informational route-progress notices.
+Route entries may come from the app's local route dataset or the provider;
+their distances and map line do not establish physical track geometry.
+Select the calendar date the train departed its origin in the journey start
+date field. Keep that date for an overnight or multi-day run; it is not the
+current date after midnight. Nearby train runs use a service date when the
+station-board response supplies one; otherwise the provider's default live
+run is used and the date is shown as unavailable.
+Nearby live-status lookups run concurrently (up to four at a time), with a
+10-second provider timeout, so slow provider requests do not block the runs
+behind them in a serial queue.
+Nearby candidates are limited to trains returned by the selected train's
+station board and are checked individually against the selected route. This
+is not a nationwide, all-trains-at-once feed. The page is linked from the
+dashboard sidebar.
+
+The live endpoint is `GET /loco-pilot/live/{train_number}`; it uses the
+configured `RAILRADAR_API_KEY` and the existing RailRadar live-status
+integration. Station boards can also be requested with
+`GET /loco-pilot/stations/{station_code}?hours=4` (hours 1–24). Position
+snapshots are stored only in the current browser's local storage. Set
+`window.RAILCONNECT_API_URL` in `dashboard/config.js` when hosting the static
+dashboard separately from the API.
+
+Positions and ahead/behind distances are based on provider reports and route
+progress estimates. Coverage and freshness depend on the provider; route
+progress does not verify physical track identity. This feature is not railway
+signalling, track-occupancy, or collision-avoidance equipment.
+
 ## Deploying the dashboard with Vercel
 
 The GitHub Actions workflow in `.github/workflows/vercel-deploy.yml` deploys

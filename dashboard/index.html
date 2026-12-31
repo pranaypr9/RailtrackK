@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>RailTrack — Live ETA Intelligence</title>
-    <link rel="stylesheet" href="/styles.css?v=20261015" />
+    <link rel="stylesheet" href="/styles.css?v=20261201" />
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -42,6 +42,9 @@
           ><a class="nav-item" href="#help"
             ><span class="nav-icon" aria-hidden="true">?</span
             ><span>About & help</span></a
+          ><a class="nav-item" href="/loco-pilot.html"
+            ><span class="nav-icon" aria-hidden="true">🚆</span
+            ><span>Loco Pilot</span></a
           >
         </nav>
         <div class="sidebar-bottom">
@@ -52,20 +55,20 @@
         </div>
       </aside>
       <main class="main">
-        <header class="topbar">
+        <header class="topbar" id="overview">
           <div>
             <p class="eyebrow">
               RAILTRACK <span class="eyebrow-dot">•</span> JOURNEY INTELLIGENCE
             </p>
-            <h1>Every journey. A smarter ETA.</h1>
+            <h1>Track your train</h1>
             <p class="subtitle">
               Track reported train movement and see arrival estimates for the
               journey ahead.
             </p>
           </div>
           <div class="topbar-actions">
-            <a class="header-cta" href="#find-trains"
-              >Track your train <span aria-hidden="true">→</span></a
+            <a class="header-cta loco-pilot-cta" href="/loco-pilot.html"
+              >Loco Pilot dashboard <span aria-hidden="true">→</span></a
             ><button
               class="icon-btn"
               id="refreshBtn"
@@ -76,66 +79,16 @@
             </button>
           </div>
         </header>
-        <section class="hero" id="overview">
-          <div class="hero-copy">
-            <div class="section-kicker">A CLEARER VIEW OF THE JOURNEY</div>
-            <h2>Every journey.<br /><span>A smarter ETA.</span></h2>
-            <p>
-              Track train movement and get updated arrival estimates for
-              upcoming stations, powered by running information and predictive
-              analytics.
-            </p>
-            <div class="hero-actions">
-              <a class="hero-primary" href="#find-trains"
-                >Track a train <span aria-hidden="true">→</span></a
-              ><a class="hero-secondary" href="#help">Explore how it works</a>
-            </div>
-            <div class="hero-note">
-              <span class="hero-note-dot"></span> Estimates are labelled by
-              their source
-            </div>
-          </div>
-          <div class="hero-scene" aria-hidden="true">
-            <div class="scene-glow"></div>
-            <div class="scene-sun"></div>
-            <div class="scene-station"><i></i><i></i><i></i><b></b></div>
-            <div class="scene-rail rail-one"></div>
-            <div class="scene-rail rail-two"></div>
-            <div class="scene-sleepers"></div>
-            <div class="scene-train">
-              <div class="train-front"></div>
-              <div class="train-window"></div>
-              <div class="train-window"></div>
-              <div class="train-window"></div>
-              <div class="train-light"></div>
-            </div>
-            <div class="scene-route">
-              <span></span><span></span><span></span><small>ON THE WAY</small>
-            </div>
-            <div class="scene-label">
-              A more informed journey <span>INDIA</span>
-            </div>
-          </div>
-          <div class="hero-train">
-            <div class="train-icon" aria-hidden="true">↗</div>
-            <div>
-              <span id="heroTrainNumber">—</span
-              ><strong id="heroTrainName">Search for a train</strong>
-            </div>
-          </div>
-        </section>
         <section class="control-grid">
           <div class="card controls-card" id="find-trains">
             <div class="card-heading">
               <div>
-                <span class="section-kicker">JOURNEY SETUP</span>
                 <h3>Find your train</h3>
                 <p class="card-intro">
                   Start with a train number or name. We’ll show the journey
                   details available.
                 </p>
               </div>
-              <span class="step">01</span>
             </div>
             <label for="trainSearch">Train number or full train name</label>
             <div class="train-search">
@@ -167,24 +120,27 @@
               work.
             </p>
             <div class="journey-date-field">
-              <label for="journeyDate">Train started on</label
-              ><input id="journeyDate" type="date" required /><small
-                >Select the date the train departed from its origin.</small
+              <label for="journeyDate">Departure date from origin</label
+              ><input id="journeyDate" type="date" aria-describedby="journeyDateHelp" required /><small id="journeyDateHelp"
+                >Use the date the train left its origin station. If it left yesterday and you board today, choose yesterday.</small
               >
             </div>
+            <section class="station-arrival" aria-labelledby="stationArrivalTitle">
+              <h4 id="stationArrivalTitle">Arrival at my station</h4>
+              <p><strong id="heroTrainName">No train selected</strong> <span id="heroTrainNumber"></span></p>
+              <label for="myStation">My station</label>
+              <select id="myStation" disabled><option value="">Select a train first</option></select>
+              <div class="arrival-board">
+                <div id="stationArrival" aria-live="polite">Choose a train to see its stations.</div>
+                <small id="stationReport" class="station-report"></small>
+              </div>
+            </section>
             <div class="route-mini">
               <div><span>FROM</span><strong id="origin">—</strong></div>
               <div class="route-arrow">→</div>
               <div><span>TO</span><strong id="destination">—</strong></div>
             </div>
             <div class="forecast-live-inputs">
-              <label for="seq">Forecast starting station</label>
-              <div class="range-row">
-                <input type="range" id="seq" min="0" max="0" value="0" /><output
-                  id="seqLabel"
-                  >—</output
-                >
-              </div>
               <div class="forecast-weather">
                 <label>Live weather</label>
                 <div class="delay-input">
@@ -198,6 +154,14 @@
             </div>
             <details class="forecast-controls" id="forecastControls">
               <summary>Optional forecast inputs</summary>
+              <label for="seq">Forecast starting station</label>
+              <div class="range-row">
+                <input type="range" id="seq" min="0" max="0" value="0" /><output
+                  id="seqLabel"
+                  >—</output
+                >
+              </div>
+
               <p class="forecast-disclosure-note">
                 For demonstration and model exploration. Live train status
                 remains sourced from the available journey feed.
@@ -243,180 +207,179 @@
               <span>Update live forecast</span><b>→</b>
             </button>
           </div>
-          <div class="card map-card" id="live-dashboard">
-            <div class="card-heading">
-              <div>
-                <span class="section-kicker">LIVE TRAIN STATUS</span>
-                <h3>Journey progress</h3>
-                <p class="card-intro">
-                  The current position reflects the latest station reported by
-                  the service.
-                </p>
-              </div>
-              <span id="livePill" class="live-pill">WAITING</span>
-            </div>
-            <div id="route" class="route-anchor" aria-hidden="true"></div>
-            <div
-              class="route-line"
-              id="routeLine"
-              role="list"
-              aria-label="Journey stations and reported progress"
-            >
-              <div class="empty-state">
-                Search for a train to load its route.
-              </div>
-            </div>
-            <div class="route-details">
-              <div>
-                <span>Last reported station</span
-                ><strong id="currentStation">—</strong>
-              </div>
-              <div>
-                <span>Distance at reported station</span
-                ><strong id="distanceCovered">—</strong
-                ><small id="distanceNote"
-                  >Provider route distance when available</small
-                >
-              </div>
-              <div>
-                <span>Stops remaining</span
-                ><strong id="remainingStations">—</strong
-                ><small id="remainingStopsDetail"
-                  >Includes intermediate stations</small
-                >
-              </div>
-            </div>
-            <section class="map-panel" aria-labelledby="mapTitle">
-              <div class="map-heading">
+          <div class="journey-column">
+            <div class="card map-card" id="live-dashboard">
+              <div class="card-heading">
                 <div>
-                  <span class="section-kicker">LOCATION MAP</span>
-                  <h4 id="mapTitle">Reported train location</h4>
-                  <p
-                    id="mapLocationStatus"
-                    class="map-location-status"
-                    aria-live="polite"
-                  >
-                    Waiting for train information.
+                  <h3>Journey progress</h3>
+                  <p class="card-intro">
+                    The current position reflects the latest station reported by
+                    the service.
                   </p>
                 </div>
-                <button
-                  id="recenterMap"
-                  class="map-recenter"
-                  type="button"
-                  disabled
-                  aria-label="Recenter map on reported train location"
-                >
-                  Recenter
-                </button>
+                <span id="livePill" class="live-pill">WAITING</span>
               </div>
-              <div class="map-frame">
-                <div
-                  id="trainMap"
-                  class="train-map"
-                  role="application"
-                  aria-label="Map showing the reported train location and route"
-                ></div>
-                <div id="mapMessage" class="map-message" role="status">
-                  Select a train to check for provider supplied coordinates.
+              <section class="map-panel" aria-labelledby="mapTitle">
+                <div class="map-heading">
+                  <div>
+                    <h4 id="mapTitle">Reported train location</h4>
+                    <p
+                      id="mapLocationStatus"
+                      class="map-location-status"
+                      aria-live="polite"
+                    >
+                      Waiting for train information.
+                    </p>
+                  </div>
+                  <button
+                    id="recenterMap"
+                    class="map-recenter"
+                    type="button"
+                    disabled
+                    aria-label="Recenter map on reported train location"
+                  >
+                    Recenter
+                  </button>
+                </div>
+                <div class="map-frame">
+                  <div
+                    id="trainMap"
+                    class="train-map"
+                    role="application"
+                    aria-label="Map showing the reported train location and route"
+                  ></div>
+                  <div id="mapMessage" class="map-message" role="status">
+                    Select a train to check for provider supplied coordinates.
+                  </div>
+                </div>
+                <div class="map-legend" aria-label="Map legend">
+                  <span><i class="legend-train"></i>Reported train position</span
+                  ><span><i class="legend-route"></i>Verified route geometry</span
+                  ><span><i class="legend-done"></i>Completed</span
+                  ><span><i class="legend-current"></i>Reported station</span
+                  ><span><i class="legend-upcoming"></i>Upcoming station</span
+                  ><span
+                    ><i class="legend-intermediate"></i>Intermediate station</span
+                  >
+                </div>
+                <p class="map-attribution-note">
+                  Map tiles &copy; OpenStreetMap contributors. Route lines use
+                  provider track geometry; station markers use provider
+                  coordinates.
+                </p>
+              </section>
+              <div id="route" class="route-anchor" aria-hidden="true"></div>
+              <div
+                class="route-line"
+                id="routeLine"
+                role="list"
+                aria-label="Journey stations and reported progress"
+              >
+                <div class="empty-state">
+                  Search for a train to load its route.
                 </div>
               </div>
-              <div class="map-legend" aria-label="Map legend">
-                <span><i class="legend-train"></i>Reported train position</span
-                ><span><i class="legend-route"></i>Verified route geometry</span
-                ><span><i class="legend-done"></i>Completed</span
-                ><span><i class="legend-current"></i>Reported station</span
-                ><span><i class="legend-upcoming"></i>Upcoming station</span
-                ><span
-                  ><i class="legend-intermediate"></i>Intermediate station</span
+              <div class="route-details">
+                <div>
+                  <span>Last reported station</span
+                  ><strong id="currentStation">—</strong>
+                </div>
+                <div>
+                  <span>Distance at reported station</span
+                  ><strong id="distanceCovered">—</strong
+                  ><small id="distanceNote"
+                    >Provider route distance when available</small
+                  >
+                </div>
+                <div>
+                  <span>Stops remaining</span
+                  ><strong id="remainingStations">—</strong
+                  ><small id="remainingStopsDetail"
+                    >Includes intermediate stations</small
+                  >
+                </div>
+              </div>
+              <div class="live-grid" aria-label="Live train status">
+                <div class="live-box">
+                  <span>Running status</span><strong id="liveStatus">—</strong>
+                </div>
+                <div class="live-box">
+                  <span>Live delay</span><strong id="liveDelayLive">—</strong>
+                </div>
+                <div class="live-box">
+                  <span>Next halt</span><strong id="nextStation">—</strong>
+                </div>
+                <div class="live-box">
+                  <span>Upcoming station platform</span
+                  ><strong id="nextPlatform">—</strong>
+                </div>
+                <div class="live-box">
+                  <span>Train location</span><strong id="trainLocation">—</strong>
+                </div>
+              </div>
+              <div class="live-map" id="locationNote">
+                Live location, current status, and platform updates will appear
+                here when RailRadar reports an active journey.
+              </div>
+            </div>
+            <section class="metrics" aria-label="Journey estimates">
+              <div class="metric-card">
+                <span>Current delay</span><strong id="currentDelay">—</strong
+                ><small id="currentDelayNote">Live railway status</small>
+              </div>
+              <div class="metric-card">
+                <span>Next station</span><strong id="nextStationMetric">—</strong
+                ><small id="nextStationMetricNote">Live railway service</small>
+              </div>
+              <div class="metric-card accent">
+                <span>Time to next station</span><strong id="nextDelay">—</strong
+                ><small id="nextArrivalNote">Live ETA</small>
+              </div>
+              <div class="metric-card">
+                <span>Predicted delay at next station</span
+                ><strong id="nextPredictedDelay">—</strong
+                ><small id="nextPredictedDelayNote">Forecast unavailable</small>
+              </div>
+              <div class="metric-card success">
+                <span>Destination arrival</span><strong id="destDelay">—</strong
+                ><small>Latest journey estimate</small>
+              </div>
+            </section>
+            <section class="card forecast-card" id="forecast" aria-labelledby="arrivalsTitle">
+              <div class="card-heading">
+                <div>
+                  <h3 id="arrivalsTitle">Station-by-station arrivals</h3>
+                </div>
+                <span id="forecastBadge" class="updated-badge hidden"
+                  >UPDATED</span
                 >
               </div>
-              <p class="map-attribution-note">
-                Map tiles &copy; OpenStreetMap contributors. Route lines use
-                provider track geometry; station markers use provider
-                coordinates.
-              </p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>STATION</th>
+                      <th>DISTANCE</th>
+                      <th>ESTIMATED ARRIVAL</th>
+                      <th>PLATFORM</th>
+                      <th>STATUS / PREDICTED DELAY</th>
+                      <th>Current Delay</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody">
+                    <tr>
+                      <td colspan="6" class="empty-state">
+                        Search for a train and run a forecast.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="errorBox" class="error hidden"></div>
             </section>
-            <div class="live-grid">
-              <div class="live-box">
-                <span>Running status</span><strong id="liveStatus">—</strong>
-              </div>
-              <div class="live-box">
-                <span>Live delay</span><strong id="liveDelayLive">—</strong>
-              </div>
-              <div class="live-box">
-                <span>Next halt</span><strong id="nextStation">—</strong>
-              </div>
-              <div class="live-box">
-                <span>Upcoming station platform</span
-                ><strong id="nextPlatform">—</strong>
-              </div>
-              <div class="live-box">
-                <span>Train location</span><strong id="trainLocation">—</strong>
-              </div>
-            </div>
-            <div class="live-map" id="locationNote">
-              Live location, current status, and platform updates will appear
-              here when RailRadar reports an active journey.
-            </div>
           </div>
         </section>
-        <section class="metrics">
-          <div class="metric-card">
-            <span>Current delay</span><strong id="currentDelay">—</strong
-            ><small id="currentDelayNote">Live railway status</small>
-          </div>
-          <div class="metric-card">
-            <span>Next station</span><strong id="nextStationMetric">—</strong
-            ><small id="nextStationMetricNote">Live railway service</small>
-          </div>
-          <div class="metric-card accent">
-            <span>Time to next station</span><strong id="nextDelay">—</strong
-            ><small id="nextArrivalNote">Live ETA</small>
-          </div>
-          <div class="metric-card">
-            <span>Predicted delay at next station</span
-            ><strong id="nextPredictedDelay">—</strong
-            ><small id="nextPredictedDelayNote">Forecast unavailable</small>
-          </div>
-          <div class="metric-card success">
-            <span>Destination arrival</span><strong id="destDelay">—</strong
-            ><small>Latest journey estimate</small>
-          </div>
-        </section>
-        <section class="content-grid" id="forecast">
-          <div class="card forecast-card">
-            <div class="card-heading">
-              <div>
-                <span class="section-kicker">PREDICTION</span>
-                <h3>Station-by-station arrivals</h3>
-              </div>
-              <span id="forecastBadge" class="updated-badge hidden"
-                >UPDATED</span
-              >
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>STATION</th>
-                    <th>DISTANCE</th>
-                    <th>ESTIMATED ARRIVAL</th>
-                    <th>PLATFORM</th>
-                    <th>PREDICTED DELAY</th>
-                    <th>Current Delay</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody">
-                  <tr>
-                    <td colspan="6" class="empty-state">
-                      Search for a train and run a forecast.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="errorBox" class="error hidden"></div>
-          </div>
+        <section class="supporting-details" aria-label="Prediction details and help">
           <div class="side-column">
             <div class="card model-card" id="model">
               <div class="card-heading">
@@ -490,6 +453,9 @@
         liveTimer = null,
         searchTimer = null,
         lastLive = null,
+        stationForecast = [],
+        journeyVersion = 0,
+        refreshingVersion = null,
         trainMapInstance = null,
         trainMapLayers = null,
         trainLocationMarker = null,
@@ -608,15 +574,8 @@
           routeIndexExact = route.findIndex((stop) =>
             sameStation(stop, current),
           ),
-          reportedAt =
-            raw.lastUpdatedAt ||
-            raw.last_updated_at ||
-            data.last_updated_at ||
-            data.lastUpdatedAt ||
-            null,
-          updated = reportedAt
-            ? formatTime(reportedAt)
-            : `Received ${new Date().toLocaleTimeString()}`,
+          reportedAt = providerReportTime(data),
+          updated = reportedAt ? formatTime(reportedAt) : "Not reported",
           age = reportedAt ? Date.now() - new Date(reportedAt).getTime() : 0,
           stale = Number.isFinite(age) && age > 5 * 60 * 1000,
           locationText =
@@ -720,7 +679,7 @@
         let coordinates = [];
         if (trackCoordinates.length > 1) {
           L.polyline(trackCoordinates, {
-            color: "#d62828",
+            color: "#08766e",
             weight: 5,
             opacity: 0.9,
           }).addTo(trainMapLayers);
@@ -831,6 +790,7 @@
         return Number.isNaN(d.valueOf())
           ? "Not reported"
           : new Intl.DateTimeFormat("en-IN", {
+              timeZone: "Asia/Kolkata",
               day: "2-digit",
               month: "short",
               hour: "2-digit",
@@ -871,14 +831,14 @@
           const d = await get("/api/health");
           setApiStatus(true);
           $("apiHost").textContent = location.host;
-          $("lastUpdated").textContent = "API connected";
+          if (!currentTrain) $("lastUpdated").textContent = "API connected";
           renderModelStats(d.validation_report);
           const seconds = Number(d.live_poll_interval_seconds);
           if (Number.isFinite(seconds) && seconds >= 30)
             livePollIntervalMs = Math.min(seconds, 3600) * 1000;
         } catch (e) {
           setApiStatus(false);
-          $("lastUpdated").textContent = "API unavailable";
+          if (!currentTrain) $("lastUpdated").textContent = "API unavailable";
           showError(e.message);
         }
       }
@@ -1005,6 +965,119 @@
         );
         routeLine.scrollTo({ left, behavior: "smooth" });
       }
+      function providerReportTime(data) {
+        if (!data || data.source === "Local fallback") return null;
+        const raw = data.live_status || data;
+        return raw.lastUpdatedAt || raw.last_updated_at || data.lastUpdatedAt || data.last_updated_at;
+      }
+      function renderReportAge() {
+        const reported = providerReportTime(lastLive);
+        const age = reported ? Date.now() - new Date(reported).getTime() : NaN;
+        const minutes = Math.floor(age / 60000);
+        const stale = age > 300000;
+        const label = !Number.isFinite(age) || age < 0
+          ? "Last train report: unavailable"
+          : "Last train report: " + (minutes ? minutes + " min ago" : "less than a minute ago") +
+            (stale ? " · Stale" : "");
+        $("stationReport").textContent = currentTrain ? label : "";
+        $("stationReport").classList.toggle("stale", stale);
+        if (currentTrain) $("lastUpdated").textContent = label;
+      }
+      function hasDeparted(code) {
+        if (!code || !lastLive || lastLive.source === "Local fallback") return false;
+        const match = (station) => stationCode(station).toUpperCase() === code;
+        const stop = liveRoute.find(match) || {};
+        if ([stop.actualDeparture, stop.actual_departure].some((time) => time && Date.parse(time) <= Date.now())) return true;
+        const location = lastLive.current_location || lastLive.live_status?.currentLocation;
+        const currentCode = stationCode(lastLive.current_station || {}) || stationCode(location || {});
+        return Boolean(currentCode && [liveRoute, currentRoute].some((route) => {
+          const index = route.findIndex(match);
+          return index >= 0 && index < route.findIndex((station) =>
+            stationCode(station).toUpperCase() === currentCode.toUpperCase());
+        }));
+      }
+      function highlightSelectedStation() {
+        const code = $("myStation").value;
+        for (const row of $("tbody").querySelectorAll("[data-station]")) {
+          row.classList.toggle("selected-station", row.dataset.station === code);
+        }
+      }
+      function renderMyStation() {
+        const select = $("myStation");
+        const selected = select.value;
+        const stations = new Map();
+        for (const stop of [...currentRoute, ...mainStops(liveRoute), ...stationForecast]) {
+          const code = stationCode(stop).toUpperCase();
+          if (code && !stations.has(code)) stations.set(code, stationName(stop));
+        }
+        const prompt = stations.size ? "Select a station" : currentTrain ? "Stations unavailable" : "Select a train first";
+        const options = [new Option(prompt, "")];
+        for (const [code, name] of stations) {
+          options.push(new Option(name === code ? code : name + " (" + code + ")", code));
+        }
+        if (options.length !== select.options.length || options.some((option, i) =>
+          option.value !== select.options[i].value || option.text !== select.options[i].text)) {
+          select.replaceChildren(...options);
+          if (stations.has(selected)) select.value = selected;
+        }
+        select.disabled = !stations.size;
+        const summary = $("stationArrival");
+        if (!select.value) {
+          summary.textContent = stations.size ? "Choose your station to see its arrival."
+            : currentTrain ? "Waiting for route or forecast data." : "Choose a train to see its stations.";
+          return;
+        }
+        const match = (stop) => stationCode(stop).toUpperCase() === select.value;
+        const stop = currentRoute.find(match) || {};
+        const live = liveRoute.find(match) || {};
+        if (hasDeparted(select.value)) {
+          const departed = document.createElement("strong");
+          departed.className = "station-departed";
+          departed.textContent = "Train departed";
+          summary.replaceChildren(departed);
+          return;
+        }
+        const row = stationForecast.find(match) || {};
+        const validTime = (value) => value && Number.isFinite(new Date(value).getTime());
+        const scheduled = [row.scheduled_arrival_at, live.scheduledArrival, live.scheduled_arrival,
+          stop.scheduledArrival, stop.scheduled_arrival].find(validTime);
+        const actual = [live.actualArrival, live.actual_arrival].find(validTime);
+        const expected = [live.expectedArrival, live.expected_arrival].find(validTime);
+        const estimated = actual || expected || [row.estimated_arrival_at].find(validTime);
+        const isLive = expected || row.arrival_source?.startsWith("RailRadar");
+        const type = actual ? "Reported arrival" : estimated ? (isLive ? "Live estimate" : "Forecast")
+          : scheduled ? "Schedule only" : "Arrival unavailable";
+        const platform = row.platform ?? live.platform ?? live.platformNumber ?? live.platform_number ??
+          live.arrivalPlatform ?? live.arrival_platform;
+        const minutes = estimated && scheduled ? Math.round((new Date(estimated) - new Date(scheduled)) / 60000) : null;
+        const delay = minutes === null ? "" : minutes === 0 ? "On time" : Math.abs(minutes) + " min " + (minutes > 0 ? "late" : "early");
+        const label = document.createElement("span");
+        label.className = "arrival-label";
+        label.textContent = type;
+        const time = estimated || scheduled;
+        if (!time) {
+          summary.replaceChildren(label);
+          return;
+        }
+        const arrival = document.createElement("strong");
+        arrival.className = "arrival-time";
+        arrival.textContent = formatTime(time);
+        const primary = document.createElement("div");
+        primary.className = "arrival-primary";
+        primary.append(arrival);
+        if (delay) {
+          const badge = document.createElement("span");
+          badge.className = minutes > 0 ? "arrival-delay is-late" : "arrival-delay";
+          badge.textContent = delay;
+          primary.append(badge);
+        }
+        const details = document.createElement("small");
+        details.textContent = [
+          estimated && scheduled ? "Scheduled " + formatTime(scheduled) : "",
+          platform ? "Platform " + platform : "",
+        ].filter(Boolean).join(" · ");
+        summary.replaceChildren(label, primary, details);
+      }
       function renderRoute(route, current = null) {
         currentRoute = route || [];
         const max = Math.max(0, currentRoute.length - 1);
@@ -1028,20 +1101,16 @@
               .join("")
           : '<div class="empty-state">Route is not available for this train.</div>';
         updateSeqLabel();
+        renderMyStation();
         if (found >= 0) requestAnimationFrame(scrollToCurrentStop);
       }
       function mergeLiveStationData(rows) {
         const route = lastLive?.route || lastLive?.live_status?.route || [];
         if (!route.length) return rows;
-        const byCode = new Map(route.map((s) => [stationCode(s), s]));
-        const liveDelay =
-          Number(
-            lastLive?.live_delay_min ??
-              lastLive?.live_status?.delayMinutes ??
-              0,
-          ) || 0;
+        const byCode = new Map(route.map((s) => [stationCode(s).toUpperCase(), s]));
+        const liveDelay = lastLive?.live_delay_min ?? lastLive?.live_status?.delayMinutes;
         return rows.map((row) => {
-          const stop = byCode.get(row.station_code);
+          const stop = byCode.get(stationCode(row).toUpperCase());
           if (!stop) return row;
           const scheduled = stop.scheduledArrival || stop.scheduled_arrival,
             actual = stop.expectedArrival || stop.actualArrival;
@@ -1055,9 +1124,10 @@
             updated.arrival_source = "RailRadar live update";
           } else if (scheduled) {
             const time = new Date(scheduled);
-            if (!Number.isNaN(time.valueOf())) {
+            const delay = stop.delayArrival ?? stop.delay_arrival ?? liveDelay;
+            if (delay != null && delay !== "" && Number.isFinite(Number(delay)) && Number.isFinite(time.valueOf())) {
               time.setMinutes(
-                time.getMinutes() + Number(stop.delayArrival ?? liveDelay),
+                time.getMinutes() + Number(delay),
               );
               updated.estimated_arrival_at = time.toISOString();
               updated.arrival_source = "RailRadar schedule + live delay";
@@ -1067,8 +1137,12 @@
         });
       }
       function renderForecast(rows) {
-        rows = mergeLiveStationData(rows);
+        rows = mergeLiveStationData(rows || []);
+        stationForecast = rows;
+        renderMyStation();
         if (!rows?.length) {
+          $("forecastBadge").classList.add("hidden");
+          $("destDelay").textContent = "Unavailable";
           $("tbody").innerHTML =
             '<tr><td colspan="6" class="empty-state">No forecast rows returned.</td></tr>';
           return;
@@ -1118,6 +1192,8 @@
                     : state === "on-time"
                       ? "On time"
                       : "Unavailable",
+              departed = hasDeparted(stationCode(r).toUpperCase()),
+              scheduled = r.scheduled_arrival_at ? `Scheduled ${formatTime(r.scheduled_arrival_at)}` : "",
               sequence = i + 1,
               routeStop = providerRoute.find(
                 (stop) =>
@@ -1142,9 +1218,13 @@
                       (rawDistance > 0 || Number(r.seq) === 0)
                     ? rawDistance
                     : null;
-            return `<tr><td><div class="station-cell"><div class="station-number">${sequence}</div><div><strong>${escapeHtml(r.station_name || "Station unavailable")}</strong><small>${escapeHtml(r.station_code || "")}</small></div></div></td><td>${distance != null ? `${distance.toFixed(1)} km` : "Unavailable"}</td><td><strong class="delay-text ${state}">${escapeHtml(formatTime(r.estimated_arrival_at))}</strong><small>${escapeHtml(r.arrival_source || "ETA estimate")}</small></td><td>${r.platform ? `Platform ${escapeHtml(r.platform)}` : '<span class="muted">Not reported</span>'}</td><td><span class="delay-status ${state}">${escapeHtml(label)}</span></td><td>${currentDelayLabel}</td></tr>`;
+            return `<tr><td><div class="station-cell"><div class="station-number">${sequence}</div><div><strong>${escapeHtml(r.station_name || "Station unavailable")}</strong><small>${escapeHtml(r.station_code || "")}</small></div></div></td><td>${distance != null ? `${distance.toFixed(1)} km` : "Unavailable"}</td><td><strong class="delay-text ${state}">${escapeHtml(formatTime(r.estimated_arrival_at))}</strong><small>${escapeHtml(r.arrival_source || "ETA estimate")}</small>${scheduled ? `<small>${escapeHtml(scheduled)}</small>` : ""}</td><td>${r.platform ? `Platform ${escapeHtml(r.platform)}` : '<span class="muted">Not reported</span>'}</td><td>${departed ? '<span class="delay-status late">Train departed</span>' : `<span class="delay-status ${state}">${escapeHtml(label)}</span>`}</td><td>${currentDelayLabel}</td></tr>`;
           })
           .join("");
+        Array.from($("tbody").rows).forEach((row, index) => {
+          row.dataset.station = stationCode(rows[index]).toUpperCase();
+        });
+        highlightSelectedStation();
         const l = rows.at(-1);
         $("destDelay").textContent = formatTime(l.estimated_arrival_at);
         $("forecastBadge").classList.remove("hidden");
@@ -1386,49 +1466,54 @@
           d.source === "RailRadar" ? "LIVE" : isFallback ? "FALLBACK" : "ROUTE";
         $("locationNote").textContent =
           `Journey start: ${d.journey_date || journeyDate.value || "auto-detected"} · ${d.message || "Live route data received."}`;
-        if (d.eta_forecast?.length) renderForecast(d.eta_forecast);
+        renderForecast(d.eta_forecast);
         renderTrainMap(d);
-        $("lastUpdated").textContent =
-          `Live updated ${new Date().toLocaleTimeString()}`;
+        renderReportAge();
       }
-      async function loadDetails() {
+      async function loadDetails(version) {
         const d = await get(
           `/trains/${encodeURIComponent(currentTrain)}/details${journeyDateQuery()}`,
         );
+        if (version !== journeyVersion) return;
         mlSupported = Boolean(d.ml_supported);
         $("heroTrainNumber").textContent = d.train_number;
         $("heroTrainName").textContent = d.train_name || "Train";
         $("origin").textContent = d.origin || "Live route pending";
         $("destination").textContent = d.destination || "Live route pending";
       }
-      async function loadRoute() {
+      async function loadRoute(version) {
         try {
           const route = mainStops(
             await get(
               `/trains/${encodeURIComponent(currentTrain)}/route${journeyDateQuery()}`,
             ),
           );
+          if (version !== journeyVersion) return;
           renderRoute(route);
           if (!route.length)
             $("locationNote").textContent =
               "Only scheduled-halt stations are shown when stop data is available.";
         } catch (e) {
+          if (version !== journeyVersion) return;
           renderRoute([]);
           $("locationNote").textContent =
             "The local route is unavailable. Live route will load when the train is active.";
         }
       }
-      async function loadLive() {
-        if (!currentTrain) return;
+      async function loadLive(version) {
         try {
-          applyLive(
-            await get(
-              `/trains/${encodeURIComponent(currentTrain)}/live${journeyDateQuery()}`,
-            ),
+          const data = await get(
+            `/trains/${encodeURIComponent(currentTrain)}/live${journeyDateQuery()}`,
           );
+          if (version !== journeyVersion) return;
+          applyLive(data);
           clearError();
         } catch (e) {
+          if (version !== journeyVersion) return;
           lastLive = null;
+          liveRoute = [];
+          renderForecast([]);
+          renderReportAge();
           showMapError(e.message);
           $("livePill").textContent = "OFFLINE";
           $("liveStatus").textContent = "NOT AVAILABLE";
@@ -1438,7 +1523,8 @@
         }
       }
       async function runForecast(mode = "auto") {
-        if (!currentTrain) return;
+        if (!currentTrain || !journeyDate.value) return;
+        const version = journeyVersion;
         clearError();
         const manual = mode === "manual",
           b = manual ? $("runManual") : $("run");
@@ -1486,60 +1572,104 @@
                 body: JSON.stringify(body),
               },
             );
-          renderForecast(d.eta_forecast);
+          if (version !== journeyVersion) return;
           if (d.live_snapshot)
             applyLive({ ...d.live_snapshot, eta_forecast: d.eta_forecast });
-          $("lastUpdated").textContent =
-            `Forecast updated ${new Date().toLocaleTimeString()}`;
+          else renderForecast(d.eta_forecast);
         } catch (e) {
-          showError(e.message);
+          if (version === journeyVersion) showError(e.message);
         } finally {
           if (manual) {
-            b.disabled = false;
+            b.disabled = !currentTrain || !journeyDate.value;
             b.textContent = "Apply these forecast inputs";
           } else {
-            b.disabled = false;
+            b.disabled = !currentTrain || !journeyDate.value;
             b.querySelector("span").textContent = "Update live forecast";
           }
         }
       }
-      async function chooseTrain(n) {
-        currentTrain = n;
-        currentRoute = [];
+      function resetJourney() {
+        const version = ++journeyVersion;
+        clearInterval(liveTimer);
+        liveTimer = null;
         liveRoute = [];
         lastLive = null;
-        setMapLocationStatus("Loading provider location...");
-        setMapMessage(
-          "Checking whether the provider returned coordinates or a reported station.",
-        );
-        mlSupported = false;
+        stationForecast = [];
+        $("myStation").value = "";
+        $("heroTrainNumber").textContent = currentTrain || "";
+        $("heroTrainName").textContent = currentTrain ? "Train" : "No train selected";
+        $("run").disabled = $("runManual").disabled = !currentTrain || !journeyDate.value;
+        $("forecastBadge").classList.add("hidden");
+        $("destDelay").textContent = "Unavailable";
+        $("origin").textContent = $("destination").textContent = "—";
+        for (const id of ["liveStatus", "liveDelayLive", "trainLocation", "currentDelay", "nextStation",
+          "nextStationMetric", "nextDelay", "nextPlatform", "nextPredictedDelay"]) {
+          $(id).textContent = "—";
+        }
+        $("livePill").textContent = "WAITING";
+        $("currentDelayNote").textContent = "Live railway status";
+        $("nextStationMetricNote").textContent = "Live railway service";
+        $("nextArrivalNote").textContent = "Live ETA";
+        $("nextPredictedDelayNote").textContent = "Forecast unavailable";
+        $("locationNote").textContent = currentTrain ? "Waiting for a provider report." : "Choose a train to see live status.";
+        $("lastUpdated").textContent = currentTrain ? "Loading journey…" : "No train selected";
+        setMapLocationStatus(currentTrain ? "Waiting for provider location" : "No train selected");
+        setMapMessage(currentTrain ? "Checking for the train's reported position." : "Choose a train to see its reported position.");
+        trainMapLayers?.clearLayers();
+        if (trainMapInstance) trainMapInstance._railTrackHasCentered = false;
+        trainLocationMarker = lastMapBounds = lastMapCenter = lastMapLastUpdated = null;
+        $("recenterMap").disabled = true;
+        clearError();
+        renderRoute([]);
+        renderForecast([]);
+        renderReportAge();
+        return version;
+      }
+      async function chooseTrain(n) {
+        currentTrain = n;
         trainSearch.value = n;
         closeSearch();
-        clearError();
-        $("run").disabled = false;
-        $("runManual").disabled = false;
-        if (liveTimer) clearInterval(liveTimer);
-        try {
-          await loadDetails();
-          await loadRoute();
-          await refreshAutomaticForecast();
-          liveTimer = setInterval(refreshAutomaticForecast, livePollIntervalMs);
-        } catch (e) {
-          showError(e.message);
+        const version = resetJourney();
+        if (!journeyDate.value) {
+          journeyDate.reportValidity();
+          return;
         }
+        mlSupported = false;
+        try {
+          await loadDetails(version);
+        } catch {
+          // Route and live status can still be available without catalogue details.
+        }
+        if (version !== journeyVersion) return;
+        await loadRoute(version);
+        if (version !== journeyVersion) return;
+        await refreshAutomaticForecast();
+        if (version === journeyVersion && !document.hidden && !liveTimer)
+          liveTimer = setInterval(refreshAutomaticForecast, livePollIntervalMs);
       }
       async function refreshAutomaticForecast() {
-        if (!currentTrain) return;
-        await loadLive();
-        if (!lastLive?.eta_forecast?.length) await runForecast("auto");
+        const version = journeyVersion;
+        if (!currentTrain || !journeyDate.value || refreshingVersion === version) return;
+        refreshingVersion = version;
+        try {
+          await loadLive(version);
+          if (version === journeyVersion && !lastLive?.eta_forecast?.length) await runForecast("auto");
+        } finally {
+          if (refreshingVersion === version) refreshingVersion = null;
+        }
       }
+      $("myStation").addEventListener("change", () => {
+        renderMyStation();
+        highlightSelectedStation();
+      });
+      setInterval(renderReportAge, 60000);
       trainSearch.addEventListener("input", onSearchInput);
       $("searchResults").addEventListener("click", (e) => {
         const b = e.target.closest("[data-number]");
         if (b) chooseTrain(b.dataset.number);
       });
       trainSearch.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
+        if (e.key === "Enter" && !$("searchResults").classList.contains("hidden")) {
           const b = $("searchResults").querySelector("[data-number]");
           if (b) chooseTrain(b.dataset.number);
         }
@@ -1547,24 +1677,14 @@
       $("clearTrain").addEventListener("click", () => {
         trainSearch.value = "";
         currentTrain = null;
-        currentRoute = [];
-        liveRoute = [];
         mlSupported = false;
         closeSearch();
-        renderRoute([]);
+        resetJourney();
         $("remainingStopsDetail").textContent = "Scheduled/main stations only";
-        $("run").disabled = true;
-        $("runManual").disabled = true;
       });
       seqInput.addEventListener("input", updateSeqLabel);
-      journeyDate.addEventListener("change", async () => {
-        if (!currentTrain) return;
-        try {
-          await loadRoute();
-          await refreshAutomaticForecast();
-        } catch (e) {
-          showError(e.message);
-        }
+      journeyDate.addEventListener("change", () => {
+        if (currentTrain) chooseTrain(currentTrain);
       });
       $("run").addEventListener("click", refreshAutomaticForecast);
       $("runManual").addEventListener("click", () => runForecast("manual"));
@@ -1586,7 +1706,7 @@
         if (!e.target.closest(".train-search")) closeSearch();
       });
       const now = new Date();
-      journeyDate.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      journeyDate.value = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(now);
       $("hour").value = now.getHours();
       $("day").value = (now.getDay() + 6) % 7;
       checkApi();

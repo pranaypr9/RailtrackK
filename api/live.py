@@ -20,6 +20,7 @@ def get_live_train_status(
     halts_only: bool = False,
     include_coordinates: bool = True,
     include_geometry: bool = True,
+    timeout_seconds: float = 15,
 ):
     # Reload on every request so replacing .env credentials takes effect in a
     # running dashboard without waiting for the server reloader to notice it.
@@ -59,7 +60,7 @@ def get_live_train_status(
         url,
         headers=headers,
         params=params or None,
-        timeout=15
+        timeout=timeout_seconds
     )
 
     response.raise_for_status()
